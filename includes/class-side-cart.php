@@ -78,9 +78,7 @@ class SalesGen_Woo_Side_Cart
     <div class="sg-slide-cart-wrapper">
       <div class="sg-slide-cart-overlay"></div>
       <div class="sg-slide-cart-container">
-        <div class="sg-slide-cart-right">
-          <?php self::render_side_cart_content(); ?>
-        </div>
+        <div class="sg-slide-cart-right"></div>
       </div>
     </div>
     <?php

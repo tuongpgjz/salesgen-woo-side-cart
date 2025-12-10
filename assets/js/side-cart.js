@@ -2,6 +2,8 @@ jQuery(document).ready(function ($) {
   'use strict';
 
   var SalesGenSideCart = {
+    isFetchingCart: false,
+
     init: function () {
       this.bindEvents();
       this.initCoupon();
@@ -35,9 +37,15 @@ jQuery(document).ready(function ($) {
     },
 
     openCart: function (e) {
-      if (e) e.preventDefault();
+      var options = arguments.length > 1 ? arguments[1] : undefined;
+      if (e && e.preventDefault) e.preventDefault();
       $('.sg-slide-cart-wrapper').addClass('active');
       $('body').addClass('sg-slide-cart-open');
+
+      var skipRefresh = options && options.skipRefresh;
+      if (!skipRefresh) {
+        SalesGenSideCart.fetchSideCartContent();
+      }
     },
 
     closeCart: function (e) {
@@ -108,6 +116,35 @@ jQuery(document).ready(function ($) {
       var cart_item_key = $btn.data('cart_item_key');
 
       SalesGenSideCart.ajaxUpdateCart(cart_item_key, 0);
+    },
+
+    fetchSideCartContent: function () {
+      var $container = $('.sg-slide-cart-right');
+      if (!$container.length || SalesGenSideCart.isFetchingCart) {
+        return;
+      }
+
+      SalesGenSideCart.isFetchingCart = true;
+      $container.addClass('sg-loading').html('<div class="sg-side-cart-loading" aria-live="polite"><div class="sg-spinner" aria-hidden="true"></div></div>');
+
+      $.ajax({
+        type: 'POST',
+        url: salesgen_side_cart_params.ajax_url,
+        data: { action: 'sg_get_side_cart' },
+        dataType: 'html',
+        success: function (response) {
+          if (response) {
+            $container.html(response);
+          }
+        },
+        error: function () {
+          $container.html('<div class="sg-side-cart-loading">Unable to load cart.</div>');
+        },
+        complete: function () {
+          SalesGenSideCart.isFetchingCart = false;
+          $container.removeClass('sg-loading');
+        }
+      });
     },
 
     initCoupon: function () {
@@ -213,13 +250,15 @@ jQuery(document).ready(function ($) {
           var cart_hash = response.cart_hash || '';
           $(document.body).trigger('added_to_cart', [response.fragments, cart_hash, self.$btn]);
 
+          var hasSideCartFragment = !!response.fragments['sg_slide_cart_content'];
+
           // Manually update if needed, though 'added_to_cart' trigger usually handles it via common wc logic.
           // But we want to ensure OUR side cart opens and updates.
-          if (response.fragments['sg_slide_cart_content']) {
+          if (hasSideCartFragment) {
             $('.sg-slide-cart-right').html(response.fragments['sg_slide_cart_content']);
           }
 
-          SalesGenSideCart.openCart();
+          SalesGenSideCart.openCart(null, { skipRefresh: hasSideCartFragment });
         }
       },
       error: function () {
