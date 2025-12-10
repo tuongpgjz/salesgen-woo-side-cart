@@ -1,0 +1,453 @@
+/* Side Cart Styles */
+
+/* 1. Global Structure Modifications */
+.sg-slide-cart-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 999999;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.sg-slide-cart-wrapper.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sg-slide-cart-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+
+.sg-slide-cart-container {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 400px;
+  max-width: 90%;
+  height: 100%;
+  height: 100dvh;
+  background: #fff;
+  z-index: 2;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.77, 0, 0.175, 1);
+  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.sg-slide-cart-wrapper.active .sg-slide-cart-container {
+  transform: translateX(0);
+}
+
+.sg-slide-cart-container .sg-slide-cart-right {
+  width: 400px;
+  max-width: 100vw;
+  height: 100%;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 0 !important;
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.1);
+}
+
+/* 2. Header */
+.cart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky;
+  top: 0;
+  background-color: #fff;
+  z-index: 10;
+}
+
+.cart-title {
+  font-size: 1.1rem;
+  color: #1a202c;
+  margin: 0;
+  font-weight: 600;
+  line-height: 50px;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  color: #718096;
+  line-height: 50px;
+  padding: 0;
+  transition: color 0.2s;
+  margin: 0 !important;
+  min-height: auto;
+  top: 0;
+}
+.close-btn:hover {
+  color: #1a202c;
+}
+
+/* 3. Scrollable Content */
+.cart-scroll-content {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 0 12px 0 20px;
+}
+
+/* 4. Cart Items List */
+.cart-items-list {
+  padding-top: 10px;
+}
+
+.cart-item {
+  display: flex;
+  padding: 15px 0;
+  border-bottom: 1px solid #e2e8f0;
+  gap: 15px;
+  align-items: flex-start;
+}
+
+.cart-item:last-child {
+  border-bottom: none;
+}
+
+.item-image {
+  width: 70px;
+  height: 70px;
+  background-color: #f7fafc;
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.item-details-main {
+  flex-grow: 1;
+}
+
+.item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 5px;
+}
+
+.item-name {
+  font-weight: 600;
+  color: #1a202c;
+  font-size: 1rem;
+  padding-right: 10px;
+}
+
+.item-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.item-options {
+  font-size: 0.85rem;
+  color: #718096;
+  margin-bottom: 10px;
+}
+
+.item-management {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.qty-selector {
+  display: flex;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  height: 30px;
+  overflow: hidden;
+}
+
+.qty-selector button {
+  background: none;
+  border: none;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  color: #2c7a7b;
+  font-size: 1.2rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  min-height: 30px;
+}
+
+body .sg-slide-cart-container .qty-input {
+  width: 30px !important;
+  text-align: center;
+  border: none !important;
+  outline: none;
+  background: transparent !important;
+  color: #1a202c;
+  font-weight: 600;
+  padding: 0 !important;
+  margin: 0 !important;
+  -moz-appearance: textfield;
+  height: 30px !important;
+  box-shadow: none;
+}
+
+.qty-input::-webkit-outer-spin-button,
+.qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.price-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: 10px;
+}
+
+.item-total-price {
+  font-weight: bold;
+  color: #1a202c;
+  font-size: 1.1rem;
+}
+
+body .sg-slide-cart-container a.item-remove-btn {
+  background: none;
+  border: none;
+  color: #718096;
+  font-size: 1.4rem !important;
+  cursor: pointer;
+  line-height: 1 !important;
+  padding: 0;
+  transition: color 0.2s;
+  margin: 0;
+  height: 36px !important;
+  width: 36px !important;
+  font-weight: 900 !important;
+}
+.item-remove-btn:hover {
+  color: #e53e3e;
+}
+
+/* 6. Footer */
+.cart-footer {
+  padding: 0 20px;
+  border-top: 1px solid #e2e8f0;
+  background-color: #fff;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+  flex-shrink: 0;
+  margin-top: auto;
+}
+
+.coupon-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0;
+  cursor: pointer;
+  font-weight: 600;
+  color: #1a202c;
+  border-bottom: 1px solid #e2e8f0;
+  line-height: 38px;
+}
+
+.coupon-code-applied {
+  display: flex;
+  justify-content: space-between;
+  padding: 0;
+  margin-top: 10px;
+}
+
+.coupon-tag {
+  background-color: #48bb783d;
+  color: #393939;
+  padding: 2px 20px 2px 8px;
+  border-radius: 16px;
+  font-size: 0.8rem;
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  border: 1px dashed #b8b8b8;
+  position: relative;
+  letter-spacing: normal;
+  gap: 5px;
+  white-space: nowrap;
+  height: 24px;
+  line-height: 24px;
+}
+
+.coupon-remove {
+  background: none;
+  border: none;
+  color: #393939;
+  margin-left: 5px;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 24px;
+  padding: 0;
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-12px);
+}
+
+.cart-empty {
+  text-align: center;
+  padding: 50px 0;
+  color: #718096;
+}
+
+body .sg-slide-cart-container .checkout-btn.wc-forward {
+  border-radius: 4px;
+  text-transform: capitalize;
+  line-height: 40px;
+  display: flex;
+  gap: 4px;
+}
+
+/* Coupon Form Styles */
+.sg-coupon-section {
+  padding: 10px 0;
+}
+
+.sg-coupon-form {
+  display: flex;
+  gap: 0;
+  margin-bottom: 5px;
+}
+.sg-coupon-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #0093d5 !important;
+  border-right: none !important;
+  border-top-left-radius: 6px !important;
+  border-bottom-left-radius: 6px !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  font-size: 0.9rem;
+  height: 38px !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  margin: 0 !important;
+}
+body .sg-coupon-form .sg-apply-coupon-btn {
+  padding: 0 20px;
+  background-color: #1fa48d;
+  color: #fff;
+  border: none;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+  height: 38px;
+  line-height: 38px;
+  margin: 0 !important;
+}
+
+.discount-label {
+  display: inline-block;
+  padding: 0 10px;
+}
+
+.cart-totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0px;
+  font-size: 1rem;
+  margin: 0;
+  padding-top: 10px;
+}
+
+.total-label {
+  color: #1a202c;
+}
+
+.total-value {
+  font-weight: bold;
+  color: #1a202c;
+  text-align: right;
+}
+
+.discount-value,
+.discount-value .amount {
+  color: #48bb78;
+  font-weight: bold;
+  text-align: right;
+}
+
+.shipping-note {
+  font-size: 0.75rem;
+  color: #718096;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.checkout-btn {
+  width: 100%;
+  padding: 15px;
+  background-color: #2c7a7b;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+  .sg-slide-cart-container {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+.sg-slide-cart-container.loading:after,
+.cart-scroll-content.loading:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.7);
+  z-index: 50;
+}
+
+.cart-scroll-content.loading {
+  position: relative; /* Ensure overlay covers this area */
+  min-height: 200px; /* Prevent collapse if empty during load */
+  overflow: hidden; /* Prevent scrolling while loading */
+}
