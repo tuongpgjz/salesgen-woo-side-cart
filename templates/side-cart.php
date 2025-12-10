@@ -27,13 +27,22 @@ $checkout_label = get_option('salesgen_woo_side_cart_checkout_label', 'Checkout'
     if (empty($cart_items)) {
       ?>
       <div class="cart-empty">
-        <p>Your cart is empty.</p>
-        <p class="return-to-shop">
-          <a class="button wc-backward"
-            href="<?php echo esc_url(apply_filters('woocommerce_return_to_shop_redirect', wc_get_page_permalink('shop'))); ?>">
-            <?php esc_html_e('Return to shop', 'salesgen-woo-side-cart'); ?>
-          </a>
-        </p>
+        <div class="cart-empty-icon" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 7L6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2L17 7H7z" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M9 7a3 3 0 0 1 6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path d="M9.5 12.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h3><?php esc_html_e('Your cart is feeling light.', 'salesgen-woo-side-cart'); ?></h3>
+        <p class="cart-empty-copy"><?php esc_html_e('Add some goodies to make it happy!', 'salesgen-woo-side-cart'); ?></p>
+        <a class="button sg-return-btn wc-backward"
+          href="<?php echo esc_url(apply_filters('woocommerce_return_to_shop_redirect', wc_get_page_permalink('shop'))); ?>">
+          <?php esc_html_e('Return to shop', 'salesgen-woo-side-cart'); ?>
+        </a>
       </div>
       <?php
     } else {

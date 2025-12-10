@@ -1,0 +1,268 @@
+.sg-admin-wrap {
+  max-width: 1100px;
+  padding-top: 10px;
+}
+
+.sg-admin-hero {
+  background: linear-gradient(135deg, #0f172a, #1f2937);
+  border-radius: 14px;
+  padding: 24px 28px;
+  color: #f8fafc;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: flex-start;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+.sg-hero-text h2 {
+  margin: 4px 0 6px;
+  color: #fff;
+}
+
+.sg-subtitle {
+  margin: 0 0 10px;
+  color: #cbd5e1;
+}
+
+.sg-badge {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #c7d2fe;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.sg-hero-meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.sg-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sg-status .sg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  display: inline-block;
+}
+
+.sg-status.muted {
+  color: #94a3b8;
+}
+
+.sg-status.muted .sg-dot {
+  background: #475569;
+}
+
+.sg-meta-chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.sg-hero-actions .button {
+  margin-left: 8px;
+  border-radius: 999px;
+  border: 0;
+  box-shadow: none;
+}
+
+.sg-settings-form {
+  margin-top: 20px;
+}
+
+.sg-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.sg-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.sg-card-tertiary {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #1e293b;
+}
+
+.sg-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.sg-card h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.sg-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  margin: 0 0 2px;
+  color: #94a3b8;
+}
+
+.sg-field {
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sg-field label {
+  font-weight: 600;
+}
+
+.sg-field .description {
+  margin: 0;
+}
+
+.sg-field input[type="text"],
+.sg-field select {
+  width: 100%;
+  max-width: 100%;
+}
+
+.sg-inline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.sg-toggle {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 24px;
+}
+
+.sg-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.sg-toggle label {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #cbd5e1;
+  border-radius: 999px;
+  transition: background-color 0.2s;
+}
+
+.sg-toggle label:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+}
+
+.sg-toggle input:checked + label {
+  background-color: #0ea5e9;
+}
+
+.sg-toggle input:checked + label:before {
+  transform: translateX(22px);
+}
+
+.sg-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.sg-link-row {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sg-link-row:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.sg-link-title {
+  font-weight: 700;
+  display: block;
+}
+
+.sg-link-desc {
+  display: block;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.sg-card-tertiary .description {
+  color: #cbd5e1;
+}
+
+.sg-actions {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sg-hint {
+  color: #475569;
+}
+
+.sg-color.wp-color-picker {
+  width: 140px !important;
+}
+
+.sg-color.wp-color-picker + .wp-picker-holder {
+  z-index: 5;
+}
+
+@media (max-width: 782px) {
+  .sg-admin-hero {
+    flex-direction: column;
+  }
+
+  .sg-hero-actions .button {
+    margin-left: 0;
+    margin-right: 8px;
+  }
+}

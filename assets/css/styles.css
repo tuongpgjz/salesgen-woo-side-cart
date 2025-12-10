@@ -351,8 +351,46 @@ body .sg-slide-cart-container a.item-remove-btn {
 
 .cart-empty {
   text-align: center;
-  padding: 50px 0;
-  color: #718096;
+  padding: 30px 20px;
+  color: #475569;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  background: linear-gradient(135deg, #f8fafc, #edf2f7);
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+}
+
+.cart-empty h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #1a202c;
+}
+
+.cart-empty-copy {
+  margin: 0;
+  color: #475569;
+}
+
+.cart-empty-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: rgba(31, 164, 141, 0.08);
+  display: grid;
+  place-items: center;
+  color: var(--sg-accent-color, #1fa48d);
+}
+
+.sg-return-btn {
+  border-radius: 5px !important;
+  padding: 0px 18px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 10px 25px rgba(31, 164, 141, 0.25);
+  line-height: 36px !important;
+  text-transform: uppercase !important;
+  font-size: 0.8rem !important;
 }
 
 body .sg-slide-cart-container .checkout-btn.wc-forward {
@@ -491,7 +529,7 @@ body .sg-coupon-form .sg-apply-coupon-btn {
   position: fixed;
   z-index: 9999;
   background-color: #1fa48d;
-  color: #fff;
+  color: var(--sg-floating-icon-color, #fff);
   border-radius: 50%;
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
@@ -519,11 +557,15 @@ body .sg-coupon-form .sg-apply-coupon-btn {
   width: 60%;
   height: 60%;
 }
+.sg-floating-cart-icon svg,
+.sg-floating-cart-icon svg path {
+  color: var(--sg-floating-icon-color, currentColor);
+}
 
 .sg-floating-cart-icon .sg-cart-count {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: -1px;
+  right: -1px;
   background-color: #e53e3e;
   color: white;
   font-size: 0.75rem;

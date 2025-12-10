@@ -49,10 +49,15 @@ class SalesGen_Woo_Side_Cart
     // Inline styles for colors
     $btn_color = get_option('salesgen_woo_side_cart_btn_color', '#1fa48d');
     $icon_color = get_option('salesgen_woo_side_cart_icon_color', '#1fa48d');
+    
 
     $custom_css = "
+          .sg-slide-cart-container {
+              --sg-accent-color: {$btn_color};
+          }
           .sg-slide-cart-container .checkout-btn, 
           .sg-slide-cart-container .sg-qty-btn:hover,
+          .sg-slide-cart-container .sg-return-btn,
           .sg-sc-fbt-section .rec-add-btn {
               background-color: {$btn_color} !important;
               border-color: {$btn_color} !important;
@@ -60,6 +65,9 @@ class SalesGen_Woo_Side_Cart
           }
           .sg-slide-cart-container .checkout-btn:hover {
               filter: brightness(0.9);
+          }
+          .sg-slide-cart-container .sg-return-btn:hover {
+              filter: brightness(0.95);
           }
           .sg-floating-cart-icon {
               background-color: {$icon_color} !important;
@@ -91,17 +99,11 @@ class SalesGen_Woo_Side_Cart
       <div
         class="sg-floating-cart-icon sg-open-side-cart position-<?php echo esc_attr($position); ?> size-<?php echo esc_attr($size); ?>">
         <div class="sg-icon-content">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M9 20C9 21.1046 8.10457 22 7 22C5.89543 22 5 21.1046 5 20C5 18.8954 5.89543 18 7 18C8.10457 18 9 18.8954 9 20Z"
-              fill="#ffffff" />
-            <path
-              d="M20 20C20 21.1046 19.1046 22 18 22C16.8954 22 16 21.1046 16 20C16 18.8954 16.8954 18 18 18C19.1046 18 20 18.8954 20 20Z"
-              fill="#ffffff" />
-            <path
-              d="M1 1H4L6.68 14.39C6.96 15.83 8.22 16.89 9.69 16.89H19.72C21.16 16.89 22.41 15.87 22.73 14.46L24.47 6.83C24.87 5.09 23.54 3.44 21.76 3.44H6"
-              stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+        <svg width="24px" height="24px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16.5" cy="18.5" r="1.5"/>
+          <circle cx="9.5" cy="18.5" r="1.5"/>
+          <path d="M18 16H8a1 1 0 0 1-.958-.713L4.256 6H3a1 1 0 0 1 0-2h2a1 1 0 0 1 .958.713L6.344 6H21a1 1 0 0 1 .937 1.352l-3 8A1 1 0 0 1 18 16zm-9.256-2h8.563l2.25-6H6.944z"/>
+        </svg>
           <span class="sg-cart-count"><?php echo esc_html($count); ?></span>
         </div>
       </div>
@@ -210,5 +212,26 @@ class SalesGen_Woo_Side_Cart
     }
     WC_AJAX::get_refreshed_fragments();
     wp_die();
+  }
+
+  private static function get_contrast_color($hex_color)
+  {
+    $hex = ltrim($hex_color, '#');
+    if (strlen($hex) === 3) {
+      $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+    }
+
+    if (strlen($hex) !== 6) {
+      return '#ffffff';
+    }
+
+    $r = hexdec(substr($hex, 0, 2));
+    $g = hexdec(substr($hex, 2, 2));
+    $b = hexdec(substr($hex, 4, 2));
+
+    // Perceived luminance
+    $luminance = (0.299 * $r + 0.587 * $g + 0.114 * $b) / 255;
+
+    return $luminance > 0.6 ? '#000000' : '#ffffff';
   }
 }

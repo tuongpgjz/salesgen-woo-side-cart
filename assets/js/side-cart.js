@@ -44,7 +44,12 @@ jQuery(document).ready(function ($) {
 
       var skipRefresh = options && options.skipRefresh;
       if (!skipRefresh) {
-        SalesGenSideCart.fetchSideCartContent();
+        var cached = SalesGenSideCart.getStoredSideCartFragment();
+        if (cached) {
+          $('.sg-slide-cart-right').removeClass('sg-loading').html(cached);
+        } else {
+          SalesGenSideCart.fetchSideCartContent();
+        }
       }
     },
 
@@ -145,6 +150,45 @@ jQuery(document).ready(function ($) {
           $container.removeClass('sg-loading');
         }
       });
+    },
+
+    getStoredSideCartFragment: function () {
+      if (typeof wc_cart_fragments_params === 'undefined' || !window.sessionStorage) {
+        return null;
+      }
+
+      var fragmentName = wc_cart_fragments_params.fragment_name || 'wc_fragments';
+      var expiresName = fragmentName + '_expires';
+      var hashKey = wc_cart_fragments_params.cart_hash_key || 'wc_cart_hash';
+
+      try {
+        var expires = sessionStorage.getItem(expiresName);
+        if (expires && Date.now() > parseInt(expires, 10)) {
+          return null;
+        }
+
+        var fragments = sessionStorage.getItem(fragmentName);
+        if (!fragments) {
+          return null;
+        }
+
+        var cartHash = sessionStorage.getItem(hashKey);
+        var cookieHash = (typeof Cookies !== 'undefined' && Cookies.get) ? Cookies.get('woocommerce_cart_hash') : null;
+
+        // If hashes exist and don't match, consider stale.
+        if (cartHash && cookieHash && cartHash !== cookieHash) {
+          return null;
+        }
+
+        var parsed = JSON.parse(fragments);
+        if (parsed && parsed['sg_slide_cart_content']) {
+          return parsed['sg_slide_cart_content'];
+        }
+      } catch (err) {
+        return null;
+      }
+
+      return null;
     },
 
     initCoupon: function () {
