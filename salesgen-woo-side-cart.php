@@ -4,7 +4,10 @@
  * Description: A lite version of the Side Cart feature from SalesGen.
  * Version: 1.0.0
  * Author: SalesGen
+ * Author URI: https://salesgen.io
  * Text Domain: salesgen-woo-side-cart
+ * License: GPLv2 or later
+ * License URI: http://www.gnu.org/licenses/gpl-2.0.html
  */
 
 if (!defined('ABSPATH')) {

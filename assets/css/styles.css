@@ -191,7 +191,7 @@
   cursor: pointer;
   color: #2c7a7b;
   font-size: 1.2rem;
-  line-height: 1;
+  line-height: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -450,4 +450,108 @@ body .sg-coupon-form .sg-apply-coupon-btn {
   position: relative; /* Ensure overlay covers this area */
   min-height: 200px; /* Prevent collapse if empty during load */
   overflow: hidden; /* Prevent scrolling while loading */
+}
+/* Floating Cart Icon */
+.sg-floating-cart-icon {
+  position: fixed;
+  z-index: 9999;
+  background-color: #1fa48d;
+  color: #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.sg-floating-cart-icon:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+}
+
+.sg-floating-cart-icon .sg-icon-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.sg-floating-cart-icon svg {
+  width: 60%;
+  height: 60%;
+}
+
+.sg-floating-cart-icon .sg-cart-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background-color: #e53e3e;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+/* Positions */
+.sg-floating-cart-icon.position-bottom-right {
+  bottom: 20px;
+  right: 20px;
+}
+
+.sg-floating-cart-icon.position-bottom-left {
+  bottom: 20px;
+  left: 20px;
+}
+
+/* Sizes */
+.sg-floating-cart-icon.size-small {
+  width: 50px;
+  height: 50px;
+}
+.sg-floating-cart-icon.size-small svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sg-floating-cart-icon.size-medium {
+  width: 60px;
+  height: 60px;
+}
+.sg-floating-cart-icon.size-medium svg {
+  width: 24px;
+  height: 24px;
+}
+
+.sg-floating-cart-icon.size-large {
+  width: 70px;
+  height: 70px;
+}
+.sg-floating-cart-icon.size-large svg {
+  width: 32px;
+  height: 32px;
+}
+
+@media (max-width: 768px) {
+  .sg-floating-cart-icon.position-bottom-right,
+  .sg-floating-cart-icon.position-bottom-left {
+    bottom: 15px;
+  }
+  .sg-floating-cart-icon.position-bottom-right {
+    right: 15px;
+  }
+  .sg-floating-cart-icon.position-bottom-left {
+    left: 15px;
+  }
 }

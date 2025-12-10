@@ -42,23 +42,30 @@ class SalesGen_Woo_Side_Cart
     wp_localize_script('salesgen-woo-side-cart-js', 'salesgen_side_cart_params', array(
       'ajax_url' => admin_url('admin-ajax.php'),
       'cart_url' => wc_get_cart_url(),
-      'enable_side_cart' => get_option('salesgen_woo_side_cart_enabled', 'yes')
+      'enable_side_cart' => get_option('salesgen_woo_side_cart_enabled', 'yes'),
+      'open_handler_class' => get_option('salesgen_woo_side_cart_open_handler_class', '.header-cart-link')
     ));
 
     // Inline styles for colors
-    $color = get_option('salesgen_woo_side_cart_btn_color', '#1fa48d');
+    $btn_color = get_option('salesgen_woo_side_cart_btn_color', '#1fa48d');
+    $icon_color = get_option('salesgen_woo_side_cart_icon_color', '#1fa48d');
+
     $custom_css = "
-            .sg-slide-cart-container .checkout-btn, 
-            .sg-slide-cart-container .sg-qty-btn:hover,
-            .sg-sc-fbt-section .rec-add-btn {
-                background-color: {$color} !important;
-                border-color: {$color} !important;
-                color: #fff !important;
-            }
-            .sg-slide-cart-container .checkout-btn:hover {
-                filter: brightness(0.9);
-            }
-        ";
+          .sg-slide-cart-container .checkout-btn, 
+          .sg-slide-cart-container .sg-qty-btn:hover,
+          .sg-sc-fbt-section .rec-add-btn {
+              background-color: {$btn_color} !important;
+              border-color: {$btn_color} !important;
+              color: #fff !important;
+          }
+          .sg-slide-cart-container .checkout-btn:hover {
+              filter: brightness(0.9);
+          }
+          .sg-floating-cart-icon {
+              background-color: {$icon_color} !important;
+          }
+      ";
+
     wp_add_inline_style('salesgen-woo-side-cart-css', $custom_css);
   }
 
@@ -77,6 +84,31 @@ class SalesGen_Woo_Side_Cart
       </div>
     </div>
     <?php
+    // Floating Cart Icon
+    if (get_option('salesgen_woo_side_cart_icon_enabled', 'no') === 'yes') {
+      $position = get_option('salesgen_woo_side_cart_icon_position', 'bottom-right');
+      $size = get_option('salesgen_woo_side_cart_icon_size', 'medium');
+      $count = WC()->cart->get_cart_contents_count();
+      ?>
+      <div
+        class="sg-floating-cart-icon sg-open-side-cart position-<?php echo esc_attr($position); ?> size-<?php echo esc_attr($size); ?>">
+        <div class="sg-icon-content">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M9 20C9 21.1046 8.10457 22 7 22C5.89543 22 5 21.1046 5 20C5 18.8954 5.89543 18 7 18C8.10457 18 9 18.8954 9 20Z"
+              fill="#ffffff" />
+            <path
+              d="M20 20C20 21.1046 19.1046 22 18 22C16.8954 22 16 21.1046 16 20C16 18.8954 16.8954 18 18 18C19.1046 18 20 18.8954 20 20Z"
+              fill="#ffffff" />
+            <path
+              d="M1 1H4L6.68 14.39C6.96 15.83 8.22 16.89 9.69 16.89H19.72C21.16 16.89 22.41 15.87 22.73 14.46L24.47 6.83C24.87 5.09 23.54 3.44 21.76 3.44H6"
+              stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="sg-cart-count"><?php echo esc_html($count); ?></span>
+        </div>
+      </div>
+      <?php
+    }
   }
 
   public static function render_side_cart_content()
@@ -98,6 +130,11 @@ class SalesGen_Woo_Side_Cart
     ob_start();
     self::render_side_cart_content();
     $fragments['sg_slide_cart_content'] = ob_get_clean();
+
+    // Update count in floating icon
+    $count = WC()->cart->get_cart_contents_count();
+    $fragments['span.sg-cart-count'] = '<span class="sg-cart-count">' . esc_html($count) . '</span>';
+
     return $fragments;
   }
 

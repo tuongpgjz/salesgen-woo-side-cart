@@ -22,6 +22,11 @@ jQuery(document).ready(function ($) {
       // Manual Open Trigger
       $(document).on('click', '.sg-open-side-cart', this.openCart);
 
+      // Custom Open Handler from Settings
+      if (salesgen_side_cart_params.open_handler_class) {
+        $(document).on('click', salesgen_side_cart_params.open_handler_class, this.openCart);
+      }
+
       // Listen for WC fragments refresh to open cart if valid
       $(document.body).on('wc_fragments_refreshed', function () {
         // Optional: auto open if we just added? 

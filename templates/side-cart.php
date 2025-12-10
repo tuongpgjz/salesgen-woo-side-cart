@@ -31,7 +31,7 @@ $checkout_label = get_option('salesgen_woo_side_cart_checkout_label', 'Checkout'
         <p class="return-to-shop">
           <a class="button wc-backward"
             href="<?php echo esc_url(apply_filters('woocommerce_return_to_shop_redirect', wc_get_page_permalink('shop'))); ?>">
-            <?php esc_html_e('Return to shop', 'woocommerce'); ?>
+            <?php esc_html_e('Return to shop', 'salesgen-woo-side-cart'); ?>
           </a>
         </p>
       </div>
@@ -75,7 +75,7 @@ $checkout_label = get_option('salesgen_woo_side_cart_checkout_label', 'Checkout'
                   sprintf(
                     '<a href="%s" class="remove remove_from_cart_button item-remove-btn sg-remove-item" aria-label="%s" data-product_id="%s" data-cart_item_key="%s" data-product_sku="%s"><svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 4H13M2.5 4L3.22066 13.3686C3.26771 13.9802 3.77881 14.4444 4.39207 14.4444H9.60793C10.2212 14.4444 10.7323 13.9802 10.7793 13.3686L11.5 4M5 4V2.66667C5 2.05315 5.44772 1.55556 6 1.55556H8C8.55228 1.55556 9 2.05315 9 2.66667V4M5.66667 7.55556V11.1111M8.33333 7.55556V11.1111" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>',
                     esc_url(wc_get_cart_remove_url($cart_item_key)),
-                    esc_attr__('Remove this item', 'woocommerce'),
+                    esc_attr__('Remove this item', 'salesgen-woo-side-cart'),
                     esc_attr($product_id),
                     esc_attr($cart_item_key),
                     esc_attr($_product->get_sku())
