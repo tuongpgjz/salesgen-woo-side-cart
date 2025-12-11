@@ -19,6 +19,8 @@ class SalesGen_Woo_Side_Cart
 
     add_action('wp_ajax_salesgen_update_cart_qty', array(__CLASS__, 'ajax_update_cart_qty'));
     add_action('wp_ajax_nopriv_salesgen_update_cart_qty', array(__CLASS__, 'ajax_update_cart_qty'));
+    add_action('wp_ajax_salesgen_apply_coupon', array(__CLASS__, 'ajax_apply_coupon'));
+    add_action('wp_ajax_nopriv_salesgen_apply_coupon', array(__CLASS__, 'ajax_apply_coupon'));
 
     // Fragments
     add_filter('woocommerce_add_to_cart_fragments', array(__CLASS__, 'refresh_fragments'));
@@ -43,13 +45,15 @@ class SalesGen_Woo_Side_Cart
       'ajax_url' => admin_url('admin-ajax.php'),
       'cart_url' => wc_get_cart_url(),
       'enable_side_cart' => get_option('salesgen_woo_side_cart_enabled', 'yes'),
-      'open_handler_class' => get_option('salesgen_woo_side_cart_open_handler_class', '.header-cart-link')
+      'open_handler_class' => get_option('salesgen_woo_side_cart_open_handler_class', '.header-cart-link'),
+      'wc_ajax_url' => WC_AJAX::get_endpoint('%%endpoint%%'),
+      'apply_coupon_nonce' => wp_create_nonce('apply-coupon')
     ));
 
     // Inline styles for colors
     $btn_color = get_option('salesgen_woo_side_cart_btn_color', '#1fa48d');
     $icon_color = get_option('salesgen_woo_side_cart_icon_color', '#1fa48d');
-    
+    $icon_contrast = self::get_contrast_color($icon_color);
 
     $custom_css = "
           .sg-slide-cart-container {
@@ -71,6 +75,7 @@ class SalesGen_Woo_Side_Cart
           }
           .sg-floating-cart-icon {
               background-color: {$icon_color} !important;
+              --sg-floating-icon-color: {$icon_contrast};
           }
       ";
 
@@ -113,23 +118,21 @@ class SalesGen_Woo_Side_Cart
 
   public static function render_side_cart_content()
   {
-    include SG_WOO_SIDE_CART_DIR . 'templates/side-cart.php';
+    echo self::get_full_side_cart_html();
   }
 
   public static function ajax_get_side_cart()
   {
-    ob_start();
-    self::render_side_cart_content();
-    $html = ob_get_clean();
-    echo $html;
-    wp_die();
+    $fragments = self::get_side_cart_fragments();
+    wp_send_json(array(
+      'fragments' => apply_filters('woocommerce_add_to_cart_fragments', $fragments),
+      'cart_hash' => WC()->cart->get_cart_hash(),
+    ));
   }
 
   public static function refresh_fragments($fragments)
   {
-    ob_start();
-    self::render_side_cart_content();
-    $fragments['sg_slide_cart_content'] = ob_get_clean();
+    $fragments = array_merge($fragments, self::get_side_cart_fragments());
 
     // Update count in floating icon
     $count = WC()->cart->get_cart_contents_count();
@@ -212,6 +215,113 @@ class SalesGen_Woo_Side_Cart
     }
     WC_AJAX::get_refreshed_fragments();
     wp_die();
+  }
+
+  public static function ajax_apply_coupon()
+  {
+    check_ajax_referer('apply-coupon', 'security');
+
+    $code = isset($_POST['coupon_code']) ? wc_format_coupon_code(wp_unslash($_POST['coupon_code'])) : '';
+
+    if ($code) {
+      WC()->cart->apply_coupon($code);
+    } else {
+      wc_add_notice(__('Please enter a coupon code.', 'salesgen-woo-side-cart'), 'error');
+    }
+
+    $coupon_message_html = self::get_coupon_message_html();
+    $fragments = apply_filters('woocommerce_add_to_cart_fragments', self::get_side_cart_fragments($coupon_message_html));
+    $notices = $coupon_message_html;
+
+    wp_send_json(array(
+      'success' => !wc_notice_count('error'),
+      'fragments' => $fragments,
+      'cart_hash' => WC()->cart->get_cart_hash(),
+      'notices' => $notices,
+    ));
+  }
+
+  private static function get_side_cart_fragments($coupon_message_html = null)
+  {
+    if ($coupon_message_html === null) {
+      $coupon_message_html = (function_exists('wc_notice_count') && wc_notice_count() > 0) ? self::get_coupon_message_html() : '';
+    }
+    $fragments = array(
+      'sg_slide_cart_content_header' => self::get_cart_header_html(),
+      'sg_slide_cart_content_items' => self::get_cart_items_html(),
+      'sg_slide_cart_content_footer' => self::get_cart_footer_html($coupon_message_html),
+      'sg_slide_cart_content_coupon_msg' => $coupon_message_html,
+      'sg_slide_cart_content_fbt' => self::get_fbt_html(),
+    );
+
+    $fragments['sg_slide_cart_content'] = self::get_full_side_cart_html($fragments);
+
+    return $fragments;
+  }
+
+  private static function get_full_side_cart_html($prebuilt = array())
+  {
+    if (!isset($prebuilt['sg_slide_cart_content_coupon_msg'])) {
+      $prebuilt['sg_slide_cart_content_coupon_msg'] = (function_exists('wc_notice_count') && wc_notice_count() > 0) ? self::get_coupon_message_html() : '';
+    }
+
+    $coupon_message_html = $prebuilt['sg_slide_cart_content_coupon_msg'];
+
+    $parts = array_merge(array(
+      'sg_slide_cart_content_header' => self::get_cart_header_html(),
+      'sg_slide_cart_content_items' => self::get_cart_items_html(),
+      'sg_slide_cart_content_footer' => self::get_cart_footer_html($coupon_message_html),
+      'sg_slide_cart_content_fbt' => self::get_fbt_html(),
+      'sg_slide_cart_content_coupon_msg' => $coupon_message_html,
+    ), $prebuilt);
+
+    ob_start();
+    include SG_WOO_SIDE_CART_DIR . 'templates/side-cart.php';
+    return ob_get_clean();
+  }
+
+  private static function get_cart_header_html()
+  {
+    $cart_count = WC()->cart->get_cart_contents_count();
+    ob_start();
+    ?>
+    <div class="cart-header">
+      <h2 class="cart-title"><?php echo sprintf(__('Review Your Cart (%d)', 'salesgen-woo-side-cart'), (int) $cart_count); ?></h2>
+      <button class="close-btn sg-slide-cart-close" title="<?php esc_attr_e('Close Cart', 'salesgen-woo-side-cart'); ?>">&times;</button>
+    </div>
+    <?php
+    return ob_get_clean();
+  }
+
+  private static function get_cart_items_html()
+  {
+    $cart_items = WC()->cart->get_cart();
+    ob_start();
+    include SG_WOO_SIDE_CART_DIR . 'templates/side-cart-items.php';
+    return ob_get_clean();
+  }
+
+  private static function get_cart_footer_html($coupon_message_html = '')
+  {
+    if (empty($coupon_message_html)) {
+      $coupon_message_html = self::get_coupon_message_html();
+    }
+    ob_start();
+    include SG_WOO_SIDE_CART_DIR . 'templates/side-cart-footer.php';
+    return ob_get_clean();
+  }
+
+  private static function get_coupon_message_html()
+  {
+    if (function_exists('wc_print_notices')) {
+      return wc_print_notices(true);
+    }
+    return '';
+  }
+
+  private static function get_fbt_html()
+  {
+    return apply_filters('salesgen_side_cart_fbt_html', '');
   }
 
   private static function get_contrast_color($hex_color)

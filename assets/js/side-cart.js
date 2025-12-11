@@ -3,6 +3,7 @@ jQuery(document).ready(function ($) {
 
   var SalesGenSideCart = {
     isFetchingCart: false,
+    isApplyingFragments: false,
 
     init: function () {
       this.bindEvents();
@@ -30,9 +31,10 @@ jQuery(document).ready(function ($) {
       }
 
       // Listen for WC fragments refresh to open cart if valid
-      $(document.body).on('wc_fragments_refreshed', function () {
-        // Optional: auto open if we just added? 
-        // The ajax handler usually opens it.
+      $(document.body).on('wc_fragments_refreshed', function (e, fragments) {
+        if (fragments) {
+          SalesGenSideCart.applySideCartFragments(fragments);
+        }
       });
     },
 
@@ -44,9 +46,9 @@ jQuery(document).ready(function ($) {
 
       var skipRefresh = options && options.skipRefresh;
       if (!skipRefresh) {
-        var cached = SalesGenSideCart.getStoredSideCartFragment();
+        var cached = SalesGenSideCart.getStoredFragments();
         if (cached) {
-          $('.sg-slide-cart-right').removeClass('sg-loading').html(cached);
+          SalesGenSideCart.applySideCartFragments(cached);
         } else {
           SalesGenSideCart.fetchSideCartContent();
         }
@@ -104,8 +106,7 @@ jQuery(document).ready(function ($) {
         },
         success: function (response) {
           if (response && response.fragments) {
-            $(document.body).trigger('wc_fragment_refresh');
-            $('.sg-slide-cart-right').html(response.fragments['sg_slide_cart_content']);
+            SalesGenSideCart.applySideCartFragments(response.fragments, response.cart_hash);
           }
           $('.cart-scroll-content').removeClass('loading');
         },
@@ -136,9 +137,11 @@ jQuery(document).ready(function ($) {
         type: 'POST',
         url: salesgen_side_cart_params.ajax_url,
         data: { action: 'sg_get_side_cart' },
-        dataType: 'html',
+        dataType: 'json',
         success: function (response) {
-          if (response) {
+          if (response && response.fragments) {
+            SalesGenSideCart.applySideCartFragments(response.fragments, response.cart_hash);
+          } else if (typeof response === 'string') {
             $container.html(response);
           }
         },
@@ -152,43 +155,137 @@ jQuery(document).ready(function ($) {
       });
     },
 
-    getStoredSideCartFragment: function () {
+    getStoredFragments: function () {
       if (typeof wc_cart_fragments_params === 'undefined' || !window.sessionStorage) {
         return null;
       }
 
-      var fragmentName = wc_cart_fragments_params.fragment_name || 'wc_fragments';
-      var expiresName = fragmentName + '_expires';
-      var hashKey = wc_cart_fragments_params.cart_hash_key || 'wc_cart_hash';
+      var keys = SalesGenSideCart.getFragmentKeys();
 
       try {
-        var expires = sessionStorage.getItem(expiresName);
+        var expires = sessionStorage.getItem(keys.expiresKey);
         if (expires && Date.now() > parseInt(expires, 10)) {
           return null;
         }
 
-        var fragments = sessionStorage.getItem(fragmentName);
+        var fragments = sessionStorage.getItem(keys.fragmentName);
         if (!fragments) {
           return null;
         }
 
-        var cartHash = sessionStorage.getItem(hashKey);
+        var cartHash = sessionStorage.getItem(keys.hashKey);
         var cookieHash = (typeof Cookies !== 'undefined' && Cookies.get) ? Cookies.get('woocommerce_cart_hash') : null;
 
-        // If hashes exist and don't match, consider stale.
         if (cartHash && cookieHash && cartHash !== cookieHash) {
           return null;
         }
 
         var parsed = JSON.parse(fragments);
         if (parsed && parsed['sg_slide_cart_content']) {
-          return parsed['sg_slide_cart_content'];
+          return parsed;
         }
       } catch (err) {
         return null;
       }
 
       return null;
+    },
+
+    getFragmentKeys: function () {
+      var fragmentName = (typeof wc_cart_fragments_params !== 'undefined' && wc_cart_fragments_params.fragment_name) ? wc_cart_fragments_params.fragment_name : 'wc_fragments';
+      var hashKey = (typeof wc_cart_fragments_params !== 'undefined' && wc_cart_fragments_params.cart_hash_key) ? wc_cart_fragments_params.cart_hash_key : 'wc_cart_hash';
+      return {
+        fragmentName: fragmentName,
+        expiresKey: fragmentName + '_expires',
+        hashKey: hashKey
+      };
+    },
+
+    getCartHashCookie: function () {
+      return (typeof Cookies !== 'undefined' && Cookies.get) ? Cookies.get('woocommerce_cart_hash') : null;
+    },
+
+    storeFragments: function (fragments, cartHash) {
+      if (!window.sessionStorage || !fragments) return;
+
+      var keys = SalesGenSideCart.getFragmentKeys();
+      var existing = {};
+
+      try {
+        var raw = sessionStorage.getItem(keys.fragmentName);
+        if (raw) {
+          existing = JSON.parse(raw) || {};
+        }
+      } catch (e) {
+        existing = {};
+      }
+
+      var merged = Object.assign({}, existing, fragments);
+      var hashToStore = cartHash || SalesGenSideCart.getCartHashCookie() || '';
+      var expires = (Date.now() + 60 * 60 * 1000).toString(); // 1 hour
+
+      try {
+        sessionStorage.setItem(keys.fragmentName, JSON.stringify(merged));
+        sessionStorage.setItem(keys.expiresKey, expires);
+        sessionStorage.setItem(keys.hashKey, hashToStore);
+        $(document.body).trigger('wc_fragments_refreshed', [merged]);
+      } catch (err) {
+        // ignore storage failures
+      }
+    },
+
+    applySideCartFragments: function (fragments, cartHash) {
+      if (!fragments) return;
+      if (SalesGenSideCart.isApplyingFragments) return;
+
+      SalesGenSideCart.isApplyingFragments = true;
+      var $root = $('.sg-slide-cart-right');
+
+      try {
+        if (!$root.children().length && fragments['sg_slide_cart_content']) {
+          $root.html(fragments['sg_slide_cart_content']);
+        }
+
+        if (fragments['sg_slide_cart_content_header']) {
+          var $header = $root.find('.cart-header');
+          if ($header.length) {
+            $header.replaceWith(fragments['sg_slide_cart_content_header']);
+          }
+        }
+
+        if (fragments['sg_slide_cart_content_items']) {
+          var $items = $root.find('.cart-scroll-content');
+          if ($items.length) {
+            $items.html(fragments['sg_slide_cart_content_items']);
+          } else if (fragments['sg_slide_cart_content']) {
+            $root.html(fragments['sg_slide_cart_content']);
+          }
+        }
+
+        if (fragments['sg_slide_cart_content_footer']) {
+          var $footer = $root.find('.cart-footer');
+          if ($footer.length) {
+            $footer.html(fragments['sg_slide_cart_content_footer']);
+          }
+        }
+
+        if (fragments['sg_slide_cart_content_coupon_msg']) {
+          $root.find('.sg-coupon-message').html(fragments['sg_slide_cart_content_coupon_msg']);
+        }
+
+        if (fragments['sg_slide_cart_content_fbt']) {
+          $root.find('.sg-sc-fbt-section').html(fragments['sg_slide_cart_content_fbt']);
+        }
+
+        if (fragments['span.sg-cart-count']) {
+          $('.sg-floating-cart-icon .sg-cart-count').replaceWith(fragments['span.sg-cart-count']);
+        }
+
+        SalesGenSideCart.storeFragments(fragments, cartHash);
+        $root.removeClass('sg-loading');
+      } finally {
+        SalesGenSideCart.isApplyingFragments = false;
+      }
     },
 
     initCoupon: function () {
@@ -201,22 +298,34 @@ jQuery(document).ready(function ($) {
         var code = $('input[name="coupon_code"]').val();
         if (!code) return;
 
-        var $container = $('.cart-scroll-content');
-        $container.addClass('loading');
+        SalesGenSideCart.applyCoupon(code);
+      });
+    },
 
-        $.ajax({
-          type: 'POST',
-          url: salesgen_side_cart_params.ajax_url,
-          data: {
-            action: 'woocommerce_apply_coupon',
-            coupon_code: code,
-            security: salesgen_side_cart_params.wc_ajax_url ? '' : (typeof wc_cart_params !== 'undefined' ? wc_cart_params.apply_coupon_nonce : '')
-          },
-          success: function (resp) {
-            $(document.body).trigger('wc_fragment_refresh');
-            $container.removeClass('loading');
+    applyCoupon: function (code) {
+      var $container = $('.cart-scroll-content');
+      $container.addClass('loading');
+
+      $.ajax({
+        type: 'POST',
+        url: salesgen_side_cart_params.ajax_url,
+        data: {
+          action: 'salesgen_apply_coupon',
+          coupon_code: code,
+          security: salesgen_side_cart_params.apply_coupon_nonce
+        },
+        success: function (resp) {
+          $container.removeClass('loading');
+          if (resp && resp.fragments) {
+            SalesGenSideCart.applySideCartFragments(resp.fragments, resp.cart_hash);
+            if (resp.notices) {
+              $('.sg-coupon-message').html(resp.notices);
+            }
           }
-        });
+        },
+        error: function () {
+          $container.removeClass('loading');
+        }
       });
     },
 
@@ -294,15 +403,8 @@ jQuery(document).ready(function ($) {
           var cart_hash = response.cart_hash || '';
           $(document.body).trigger('added_to_cart', [response.fragments, cart_hash, self.$btn]);
 
-          var hasSideCartFragment = !!response.fragments['sg_slide_cart_content'];
-
-          // Manually update if needed, though 'added_to_cart' trigger usually handles it via common wc logic.
-          // But we want to ensure OUR side cart opens and updates.
-          if (hasSideCartFragment) {
-            $('.sg-slide-cart-right').html(response.fragments['sg_slide_cart_content']);
-          }
-
-          SalesGenSideCart.openCart(null, { skipRefresh: hasSideCartFragment });
+          SalesGenSideCart.applySideCartFragments(response.fragments, cart_hash);
+          SalesGenSideCart.openCart(null, { skipRefresh: true });
         }
       },
       error: function () {
